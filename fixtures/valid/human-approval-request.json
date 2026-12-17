@@ -1,0 +1,27 @@
+{
+  "contract_version": "2",
+  "notice_id": "a1b2c3d4e5f64789a0b1c2d3e4f5a601",
+  "ts": "2026-12-16T18:10:00Z",
+  "not_after": "2026-12-16T22:10:00Z",
+  "kind": "human",
+  "message": {
+    "id": "a1b2c3d4e5f64789a0b1c2d3e4f5a601",
+    "from": "ap-lead@corp.example",
+    "principal_class": "human",
+    "subject": "Approved: reply to Acme invoice #4821",
+    "preview": "Approved exact draft reply to billing@vendor.example",
+    "mailbox": "human",
+    "in_reply_to": "req_20261216_0042",
+    "approval": {
+      "decision": "approved",
+      "target_kind": "request",
+      "target_id": "req_20261216_0042",
+      "target_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "attachment_sha256s": [
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "not_after": "2026-12-16T22:10:00Z",
+      "auth_ref": "sso-passkey-evt-9c41b2"
+    }
+  }
+}

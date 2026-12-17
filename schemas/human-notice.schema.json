@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/human-notice.schema.json",
+  "title": "human-notice",
+  "description": "runtime -> connector: one notice per Runtime-asserted human-principal message or bound approval placed in <agent-id>/human/notices/. Candidate schema for Issue #40 (Human-Principal Profile, companion draft). Follows the peer-notice tree cross-lock: kind and mailbox are pinned to \"human\", message.principal_class is pinned to \"human\" (Runtime-asserted from enrolment, never sender-claimed), and message.from is a Runtime-asserted bare addr-spec. Optional message.approval binds an explicit decision to an exact Notice or Submit Request id and canonical SHA-256 bytes, with a required RFC 3339 UTC not_after validity bound on every approval. Runtime-authored: envelope OPEN (no additionalProperties:false) at every level per the tolerance rule of section \"Versioning\" — a consumer MUST ignore members it does not recognize.",
+  "type": "object",
+  "required": ["contract_version", "notice_id", "ts", "kind", "message"],
+  "properties": {
+    "contract_version": { "const": "2" },
+    "notice_id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" },
+    "ts": {
+      "type": "string",
+      "description": "RFC 3339 UTC, whole seconds, upper-case T and Z, no offset.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?!\\n)$"
+    },
+    "not_after": {
+      "type": "string",
+      "description": "optional envelope-level validity bound (RFC 3339 UTC, whole seconds). A notice or directive unused past not_after is void without explicit withdrawal.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?!\\n)$"
+    },
+    "kind": { "const": "human" },
+    "message": {
+      "type": "object",
+      "required": ["id", "from", "principal_class", "subject", "preview", "mailbox"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Runtime-minted identifier under the notice_id charset.",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "bare addr-spec of the enrolled human principal, Runtime-asserted from the restricted human-principal write path, never copied from untrusted mail headers or agent text.",
+          "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?!\\n)$"
+        },
+        "principal_class": {
+          "const": "human",
+          "description": "Runtime-asserted principal class from enrolment, never self-claimed by a sender. Pinned to \"human\" in the <agent-id>/human/ tree (the profile's cross-lock)."
+        },
+        "subject": { "type": "string" },
+        "preview": { "type": "string" },
+        "mailbox": { "const": "human" },
+        "task_id": { "type": "string", "minLength": 1 },
+        "thread_id": { "type": "string" },
+        "in_reply_to": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+        },
+        "references": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$" }
+        },
+        "sender_standing": {
+          "type": "string",
+          "description": "advisory, open vocabulary; consumer MUST tolerate unrecognized values."
+        },
+        "provenance": {
+          "type": "string",
+          "description": "advisory, open vocabulary; redundant with the tree and NEVER grounds to derive or override origin class."
+        },
+        "verdict": {
+          "type": "object",
+          "properties": {
+            "auth": { "type": "string" },
+            "screen": { "type": "string" },
+            "entitlement": { "type": "string" }
+          }
+        },
+        "approval": {
+          "type": "object",
+          "description": "optional bound human decision referencing an exact Notice or Submit Request and its exact bytes. An approval of one artifact cannot be replayed against another, and every \"approved\" decision MUST carry a not_after validity bound.",
+          "required": ["decision", "target_kind", "target_id", "target_sha256"],
+          "properties": {
+            "decision": {
+              "type": "string",
+              "enum": ["approved", "denied"]
+            },
+            "target_kind": {
+              "type": "string",
+              "enum": ["notice", "request"]
+            },
+            "target_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "exact notice_id or req_id of the artifact being approved or denied.",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+            },
+            "target_sha256": {
+              "type": "string",
+              "description": "lower-case hex SHA-256 of the exact approved/denied target bytes (body or canonical request snapshot), computed by the Runtime.",
+              "pattern": "^[a-f0-9]{64}(?!\\n)$"
+            },
+            "attachment_sha256s": {
+              "type": "array",
+              "description": "ordered lower-case hex SHA-256 digests of the target's attachments, when bound.",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?!\\n)$"
+              }
+            },
+            "not_after": {
+              "type": "string",
+              "description": "RFC 3339 UTC whole-seconds expiration timestamp. REQUIRED when decision is \"approved\"; an approval unused past not_after is void without explicit revocation.",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?!\\n)$"
+            },
+            "auth_ref": {
+              "type": "string",
+              "minLength": 1,
+              "description": "optional opaque Runtime reference to the out-of-band human authentication event (e.g., SSO/passkey audit record); carries no credentials and no auth protocol semantics.",
+              "pattern": "^[^\\u0000-\\u001f\\u007f]+(?!\\n)$"
+            }
+          },
+          "if": {
+            "required": ["decision"],
+            "properties": {
+              "decision": { "const": "approved" }
+            }
+          },
+          "then": {
+            "required": ["not_after"]
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["filename", "media_type", "size_bytes", "disposition"],
+            "properties": {
+              "filename":    { "type": "string", "minLength": 1 },
+              "media_type":  { "type": "string", "minLength": 1 },
+              "size_bytes":  { "type": "integer", "minimum": 0 },
+              "sha256":      { "type": "string", "pattern": "^[a-f0-9]{64}(?!\\n)$" },
+              "disposition": { "type": "string",
+                               "enum": ["clean", "stripped", "quarantined", "unscanned"] },
+              "content_ref": { "type": "string",
+                               "pattern": "^[A-Za-z0-9_.-]+\\.attachments/(0|[1-9][0-9]*)(?!\\n)$" }
+            },
+            "allOf": [
+              { "if": { "required": ["content_ref"] },
+                "then": { "properties": { "disposition": { "const": "clean" } } } },
+              { "if": { "required": ["sha256"] },
+                "then": { "properties": { "disposition": { "const": "clean" } } } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

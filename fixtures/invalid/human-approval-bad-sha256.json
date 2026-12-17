@@ -1,0 +1,21 @@
+{
+  "contract_version": "2",
+  "notice_id": "d4e5f6a7b8c94012d3e4f5a607080904",
+  "ts": "2026-12-16T18:10:00Z",
+  "kind": "human",
+  "message": {
+    "id": "d4e5f6a7b8c94012d3e4f5a607080904",
+    "from": "ap-lead@corp.example",
+    "principal_class": "human",
+    "subject": "Approval with malformed sha256 digest",
+    "preview": "Must fail because target_sha256 is not 64 lower-case hex chars",
+    "mailbox": "human",
+    "approval": {
+      "decision": "approved",
+      "target_kind": "request",
+      "target_id": "req_20261216_0042",
+      "target_sha256": "NOT-A-VALID-SHA256",
+      "not_after": "2026-12-16T22:10:00Z"
+    }
+  }
+}

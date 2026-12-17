@@ -182,6 +182,8 @@ SCHEMA_FOR_PREFIX = {
     "peer-": "peer-notice.schema.json",
     "statement-": "peer-statement.schema.json",
     "control-": "peer-control.schema.json",
+    "human-": "human-notice.schema.json",
+    "consumption-": "consumption-signal.schema.json",
 }
 
 _JSON_TYPE = {
@@ -363,7 +365,7 @@ def check_document(fixture_name: str, doc) -> list[str]:
     errs = validate(doc, schema)
     if fixture_name.startswith("result-"):
         errs.extend(_check_result_attachment_index_binding(doc))
-    if fixture_name.startswith(("notice-", "message-", "peer-")):
+    if fixture_name.startswith(("notice-", "message-", "peer-", "human-")):
         errs.extend(_check_content_ref_index_binding(doc))
     return errs
 

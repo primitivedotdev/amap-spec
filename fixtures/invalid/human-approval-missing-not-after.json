@@ -1,0 +1,20 @@
+{
+  "contract_version": "2",
+  "notice_id": "d4e5f6a7b8c94012d3e4f5a607080903",
+  "ts": "2026-12-16T18:10:00Z",
+  "kind": "human",
+  "message": {
+    "id": "d4e5f6a7b8c94012d3e4f5a607080903",
+    "from": "ap-lead@corp.example",
+    "principal_class": "human",
+    "subject": "Unbounded approval missing not_after",
+    "preview": "Must fail because approved decisions require not_after",
+    "mailbox": "human",
+    "approval": {
+      "decision": "approved",
+      "target_kind": "request",
+      "target_id": "req_20261216_0042",
+      "target_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "contract_version": "2",
+  "signal_id": "sig_20261216_0004",
+  "notice_id": "a1b2c3d4e5f64789a0b1c2d3e4f5a601",
+  "state": "presented",
+  "authority": "connector_fact",
+  "ts": "2026-12-16T18:10:12Z",
+  "extra_unrecognized_field": "closed-connector-envelope-must-reject"
+}

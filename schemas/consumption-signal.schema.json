@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/consumption-signal.schema.json",
+  "title": "consumption-signal",
+  "description": "connector -> runtime: reports consumption progress for a delivered Notice via outbound/ext/human/ (Issues #35 and #40). Distinguishes accepted (Runtime routing fact, already held by the Runtime) from presented (Connector fact that a live session or human UI surfaced the Notice) and handled (necessarily the recipient's own claim). Connector-authored: envelope stays CLOSED (additionalProperties:false) at every level per the asymmetry of section \"Versioning\".",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "signal_id", "notice_id", "state", "authority", "ts"],
+  "properties": {
+    "contract_version": { "const": "2" },
+    "signal_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "unique per namespace; filename-safe under the notice_id charset.",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+    },
+    "notice_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "exact notice_id of the Notice whose consumption state is reported.",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?!\\n)$"
+    },
+    "state": {
+      "type": "string",
+      "enum": ["presented", "handled"],
+      "description": "presented = surfaced to a live session or human interface; handled = recipient reports acting on it."
+    },
+    "authority": {
+      "type": "string",
+      "enum": ["connector_fact", "recipient_claim"],
+      "description": "cross-locked to state: presented is a connector_fact; handled MUST remain labelled recipient_claim (a deployment needing proof of effect verifies the effect itself)."
+    },
+    "ts": {
+      "type": "string",
+      "description": "RFC 3339 UTC whole-seconds timestamp when the state was observed.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?!\\n)$"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["state"], "properties": { "state": { "const": "presented" } } },
+      "then": { "properties": { "authority": { "const": "connector_fact" } } }
+    },
+    {
+      "if": { "required": ["state"], "properties": { "state": { "const": "handled" } } },
+      "then": { "properties": { "authority": { "const": "recipient_claim" } } }
+    }
+  ]
+}

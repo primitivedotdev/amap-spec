@@ -1,0 +1,20 @@
+{
+  "contract_version": "2",
+  "notice_id": "b2c3d4e5f6a74890b1c2d3e4f5a602",
+  "ts": "2026-12-16T18:15:00Z",
+  "kind": "human",
+  "message": {
+    "id": "b2c3d4e5f6a74890b1c2d3e4f5a602",
+    "from": "ap-lead@corp.example",
+    "principal_class": "human",
+    "subject": "Denied: wire detail change notice",
+    "preview": "Do not act on this bank account change request",
+    "mailbox": "human",
+    "approval": {
+      "decision": "denied",
+      "target_kind": "notice",
+      "target_id": "ntc_20261216_0199",
+      "target_sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+    }
+  }
+}
