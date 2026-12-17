@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "kind": "peer",
+  "runtime": "relay.corp.example",
+  "domain": "corp.example",
+  "selector": "s1",
+  "agent": "invoices@corp.example",
+  "acts_for": {
+    "scope": "domain",
+    "id": "corp.example"
+  },
+  "issued_at": "2026-12-16T21:00:00Z",
+  "message_id": "20261216210000.inv4821@corp.example",
+  "canonicalization": "dkim-relaxed",
+  "signed_headers": ["from", "to", "subject", "date", "message-id"],
+  "header_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "body_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+}

@@ -182,6 +182,7 @@ SCHEMA_FOR_PREFIX = {
     "peer-": "peer-notice.schema.json",
     "statement-": "peer-statement.schema.json",
     "control-": "peer-control.schema.json",
+    "origin-": "origin-statement.schema.json",
 }
 
 _JSON_TYPE = {

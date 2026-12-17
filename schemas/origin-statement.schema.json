@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amap-spec/schemas/origin-statement.schema.json",
+  "title": "origin-statement",
+  "description": "sending runtime -> receiving mail gateway / runtime: candidate signed payload for Issue #41 (Recipient verification of runtime origin across domains, companion draft). Carried inside a compact Ed25519 JWS header (narrow profile per #50) and verified against a public key discovered via DNS TXT or CNAME at <selector>._ammp.<domain> (baseline; optional well-known JWKS or non-normative ANS trust-anchor binding). CLOSED at every level, matching peer-statement: these are signed bytes an external receiver acts on, so any unrecognized member fails verification and the version member `v` is the sole evolution path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "kind",
+    "runtime",
+    "domain",
+    "selector",
+    "agent",
+    "acts_for",
+    "issued_at",
+    "message_id",
+    "canonicalization",
+    "signed_headers",
+    "header_sha256",
+    "body_sha256"
+  ],
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1
+    },
+    "kind": {
+      "const": "runtime_origin",
+      "description": "cross-locks against peer-statement's kind \"peer\" so cross-domain origin statements cannot be misparsed as peer-lane traffic."
+    },
+    "runtime": {
+      "type": "string",
+      "minLength": 1,
+      "description": "DNS hostname identifying the sending Trusted Runtime (e.g., relay.corp.example).",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+(?!\\n)$"
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "description": "organizational domain publishing the key record at <selector>._ammp.<domain> (DNS TXT or CNAME delegation to a hosted relay).",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+(?!\\n)$"
+    },
+    "selector": {
+      "type": "string",
+      "minLength": 1,
+      "description": "DNS selector label under _ammp.<domain>; corresponds to the compact JWS protected header kid.",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,62}(?!\\n)$"
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "description": "bare addr-spec of the sending agent enrolled in the Runtime.",
+      "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?!\\n)$"
+    },
+    "principal_class": {
+      "type": "string",
+      "enum": ["human", "agent", "agent_on_behalf_of_human"],
+      "description": "OPTIONAL Runtime-asserted principal class (shared vocabulary with #40). Absence means NOT ASSERTED, never inferred."
+    },
+    "acts_for": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "privacy-tiered delegation assertion naming who the agent acts for without forcing disclosure of an individual employee's address when org- or role-level granularity is required by policy.",
+      "required": ["scope", "id"],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": ["domain", "role", "individual"]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?!\\n)$"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["scope"], "properties": { "scope": { "const": "domain" } } },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+(?!\\n)$"
+              }
+            }
+          }
+        },
+        {
+          "if": { "required": ["scope"], "properties": { "scope": { "const": "role" } } },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?!\\n)$"
+              }
+            }
+          }
+        },
+        {
+          "if": { "required": ["scope"], "properties": { "scope": { "const": "individual" } } },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9.-]+(?!\\n)$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "issued_at": {
+      "type": "string",
+      "description": "RFC 3339 UTC whole-seconds timestamp when the Runtime signed the statement.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?!\\n)$"
+    },
+    "not_after": {
+      "type": "string",
+      "description": "optional RFC 3339 UTC whole-seconds validity bound for bounded replay windows.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?!\\n)$"
+    },
+    "message_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "bare RFC 5322 Message-ID (without angle brackets) binding this statement to one email.",
+      "pattern": "^[^\\u0000-\\u001f\\u007f<> ]+@[^\\u0000-\\u001f\\u007f<> ]+(?!\\n)$"
+    },
+    "canonicalization": {
+      "type": "string",
+      "enum": ["dkim-relaxed", "raw"],
+      "description": "header/body canonicalization algorithm applied prior to hashing; dkim-relaxed (RFC 6376 section 3.4) prevents benign gateway re-wrapping from breaking cross-domain verification."
+    },
+    "signed_headers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "ordered lower-case RFC 5322 header field names hashed into header_sha256 (analogous to DKIM h=).",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9-]+(?!\\n)$"
+      }
+    },
+    "header_sha256": {
+      "type": "string",
+      "description": "lower-case hex SHA-256 over the canonicalized signed_headers.",
+      "pattern": "^[a-f0-9]{64}(?!\\n)$"
+    },
+    "body_sha256": {
+      "type": "string",
+      "description": "lower-case hex SHA-256 over the canonicalized message body.",
+      "pattern": "^[a-f0-9]{64}(?!\\n)$"
+    },
+    "human_approval_bound": {
+      "type": "boolean",
+      "description": "OPTIONAL Runtime assertion indicating whether a bound human approval (#40) covered these exact outbound bytes, without disclosing internal approval records or human credentials across domains."
+    },
+    "ans_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "OPTIONAL non-normative key/identity reference for deployments also publishing an Agent Name Service (ANS) trust anchor; verification MUST NOT require ANS.",
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+(?!\\n)$"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "kind": "runtime_origin",
+  "runtime": "relay.corp.example",
+  "domain": "corp.example",
+  "selector": "s1",
+  "agent": "ap-agent@corp.example",
+  "principal_class": "agent_on_behalf_of_human",
+  "acts_for": {
+    "scope": "role",
+    "id": "accounts-payable@corp.example"
+  },
+  "issued_at": "2026-12-16T21:05:00Z",
+  "not_after": "2026-12-17T21:05:00Z",
+  "message_id": "20261216210500.ap0042@corp.example",
+  "canonicalization": "dkim-relaxed",
+  "signed_headers": ["from", "to", "subject", "date", "message-id", "in-reply-to"],
+  "header_sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+  "body_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "human_approval_bound": true
+}

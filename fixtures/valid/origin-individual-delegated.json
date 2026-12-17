@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "kind": "runtime_origin",
+  "runtime": "relay.corp.example",
+  "domain": "corp.example",
+  "selector": "s2",
+  "agent": "ea-agent@corp.example",
+  "principal_class": "agent_on_behalf_of_human",
+  "acts_for": {
+    "scope": "individual",
+    "id": "ceo@corp.example"
+  },
+  "issued_at": "2026-12-16T21:10:00Z",
+  "message_id": "20261216211000.ea0009@corp.example",
+  "canonicalization": "raw",
+  "signed_headers": ["from", "to", "subject", "date", "message-id"],
+  "header_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+  "body_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+  "human_approval_bound": true
+}
